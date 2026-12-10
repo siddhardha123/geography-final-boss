@@ -1,10 +1,28 @@
 # Geography Final Boss
 
-Guess the mystery country or capital, one color-coded clue at a time. Spin an interactive globe, watch your guesses light up, and follow the heat toward the answer.
+A hot-and-cold geography game for guessing countries and capital cities on an interactive globe.
 
-## Play locally
+[**Play online**](https://siddhardha123.github.io/geography-final-boss/) · [Run locally](#run-locally) · [MIT license](LICENSE)
 
-Clone this repository and open `index.html` in a modern browser. You can also serve the project over HTTP with Python 3.
+![Geography Final Boss in dark mode, with four guesses on the globe and Slovenia marked red hot at 165 km.](docs/gameplay.png)
+
+## How to play
+
+1. Choose **Countries** or **Capitals**, then pick a difficulty.
+2. Enter a guess and use its distance and color to narrow down the answer. Blue means far away, orange means close, and green marks the answer.
+3. Select any past guess to jump to its location. After a win or loss, follow the Wikipedia link to read about the answer.
+
+| Difficulty | Guesses | Help |
+| --- | ---: | --- |
+| **Easy** | 12 | See the continent up front and identify places by tapping the globe |
+| **Medium** | 10 | Reveal the continent once per round |
+| **Hard** | 7 | Use the distance clues from your guesses |
+
+Drag to spin the globe, scroll or pinch to zoom, and use **Expand** for a larger view. With the globe focused, use the arrow keys to rotate, plus and minus to zoom, and Home to reset the view. The header theme switch saves your light or dark mode preference.
+
+## Run locally
+
+Clone the repo and open [`index.html`](index.html) in a modern browser. To serve it over HTTP with Python 3, run these commands and open [localhost:8000](http://localhost:8000/).
 
 ```sh
 git clone https://github.com/siddhardha123/geography-final-boss.git
@@ -12,34 +30,22 @@ cd geography-final-boss
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open [localhost:8000](http://localhost:8000/). The game assets are bundled locally. Only the optional Wikipedia and attribution links need internet access.
-
-## How to play
-
-Choose **Countries** or **Capitals**, then pick a difficulty.
-
-| Difficulty | Guesses | Help |
-| --- | ---: | --- |
-| Easy | 12 | See the continent up front and tap places on the globe to identify them |
-| Medium | 10 | Reveal the continent once per round |
-| Hard | 7 | Solve the round without a hint |
-
-Type a guess and use the autocomplete list or press Enter. Blue marks a distant guess, yellow and orange indicate that you are getting closer, and green shows the answer. Click a past guess to return to its location. The round ends when you find the answer or run out of guesses, and the result links to Wikipedia.
-
-Drag the globe to rotate it, scroll or pinch to zoom, and use **Expand** for a larger view. With the globe focused, arrow keys rotate it, plus and minus zoom, and Home resets the view. Use the header button to switch between light and dark mode. The game follows your system theme until you choose one.
+The game assets are bundled locally for offline play. GitHub Pages serves the same static files from the root of `main`.
 
 ## Development
 
-The game is plain HTML, CSS, and JavaScript. There is no build step or runtime package installation.
+The game uses plain HTML, CSS, and JavaScript with D3 for the globe projection. It runs directly in the browser without a build step.
 
 | File | Responsibility |
 | --- | --- |
 | `index.html` | Game layout and controls |
 | `styles.css` | Responsive layout and theme colors |
-| `game.js` | Rounds, difficulty, autocomplete, and scoring |
+| `game.js` | Rounds, difficulty, autocomplete, and distance clues |
 | `globe.js` | Canvas rendering, projection, and map gestures |
 | `theme.js` | System theme detection and local preference |
 | `assets/countries.js`, `assets/locations.js` | Country boundaries and capital coordinates |
+
+### Tests
 
 Run the Playwright regression tests with Node.js and Python 3 installed.
 
