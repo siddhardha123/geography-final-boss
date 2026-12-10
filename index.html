@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f7f0">
+  <meta name="description" content="Spin the globe and find a mystery country or capital city.">
+  <title>Geography Final Boss — Countries and capitals</title>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="styles.css?v=3">
+  <script defer src="assets/d3-array.min.js"></script>
+  <script defer src="assets/d3-geo.min.js"></script>
+  <script defer src="assets/countries.js"></script>
+  <script defer src="assets/locations.js"></script>
+  <script defer src="globe.js?v=3"></script>
+  <script defer src="game.js?v=3"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <div class="wordmark">
+        <span class="brand-icon" aria-hidden="true"></span>
+        <span class="wordmark-name"><span>Geography</span> <span class="wordmark-tail">Final Boss</span></span>
+      </div>
+      <nav class="header-actions" aria-label="Game controls">
+        <button type="button" class="theme-button" id="theme-toggle" aria-label="Switch to dark mode" title="Switch to dark mode"><span class="theme-icon" aria-hidden="true">☾</span><span class="theme-label" aria-hidden="true">Dark mode</span></button>
+        <button type="button" class="help-button" id="how-to" aria-label="How to play"><span class="help-icon" aria-hidden="true">?</span><span class="help-label">How to play</span></button>
+        <button type="button" class="new-button" id="new-game"><span class="refresh-icon" aria-hidden="true">↻</span>New game</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="intro" aria-labelledby="page-title">
+      <h1 id="page-title">Find the <em><b id="mystery-kind">mystery country</b><span>.</span></em></h1>
+      <p>Spin the globe, make a guess, and follow the heat.</p>
+    </section>
+
+    <div class="game-layout">
+      <section class="globe-panel" id="globe-panel" aria-labelledby="globe-heading">
+        <div class="map-grid" aria-hidden="true"></div>
+        <div class="map-header">
+          <div>
+            <h2 id="globe-heading">The globe</h2>
+            <p id="globe-instructions">Drag to spin · Scroll or pinch to zoom</p>
+          </div>
+          <button type="button" class="map-expand" id="map-expand" aria-haspopup="dialog" aria-expanded="false"><span aria-hidden="true">⛶</span><span id="map-expand-label">Expand</span></button>
+        </div>
+        <aside class="map-selection" id="map-selection" aria-label="Selected place" hidden>
+          <div class="map-selection-title" id="map-selection-title"></div>
+          <button type="button" class="map-select-button" id="map-select-button">Use as guess <span aria-hidden="true">→</span></button>
+          <button type="button" class="map-dismiss" id="map-dismiss" aria-label="Dismiss selected place">×</button>
+        </aside>
+        <div class="globe-stage">
+          <div class="orbits" aria-hidden="true"><i></i><i></i></div>
+          <canvas id="globe" tabindex="0" aria-label="Interactive world globe. Use arrow keys to rotate, plus or minus to zoom, and Home to reset."></canvas>
+        </div>
+        <div class="map-tools" aria-label="Globe controls">
+          <button type="button" data-map-action="in" title="Zoom in" aria-label="Zoom in">+</button>
+          <button type="button" data-map-action="out" title="Zoom out" aria-label="Zoom out">−</button>
+          <button type="button" data-map-action="reset" title="Reset globe view" aria-label="Reset globe view"><span aria-hidden="true" class="reset-icon"></span></button>
+        </div>
+        <div class="legend" role="group" aria-label="Distance colors run from blue for far away to orange for very close">
+          <span>Ice cold</span>
+          <div class="legend-colors" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <span>Red hot</span>
+        </div>
+      </section>
+
+      <div class="game-sidebar">
+        <section class="card guess-card" aria-labelledby="guess-heading">
+          <div class="round-settings">
+            <div class="mode-switch" role="group" aria-label="Game mode">
+              <button type="button" data-mode="countries" aria-pressed="true">Countries</button>
+              <button type="button" data-mode="capitals" aria-pressed="false">Capitals</button>
+            </div>
+            <div class="difficulty-select">
+              <label for="difficulty" class="sr-only">Difficulty</label>
+              <select id="difficulty" aria-describedby="round-settings-note">
+                <option value="easy">Easy · 12</option>
+                <option value="medium" selected>Medium · 10</option>
+                <option value="hard">Hard · 7</option>
+              </select>
+            </div>
+          </div>
+          <p class="settings-note" id="round-settings-note">Changing mode or difficulty starts a new round.</p>
+          <div class="card-heading">
+            <div>
+              <h2 id="guess-heading">Make a guess</h2>
+              <p id="country-count"></p>
+            </div>
+            <div class="guess-counter" id="guess-counter"><strong id="guess-count">10</strong><span id="guess-count-label">tries left</span></div>
+          </div>
+          <ol class="attempts" id="attempts" aria-label="Guess progress"></ol>
+          <form id="guess-form" novalidate autocomplete="off">
+            <label for="country" class="sr-only" id="location-label">Country name</label>
+            <div class="search-group">
+              <span class="search-icon" aria-hidden="true"></span>
+              <input id="country" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggestions" aria-describedby="input-message" placeholder="Enter a country…" spellcheck="false" maxlength="100">
+              <ul id="suggestions" class="suggestions" role="listbox" aria-label="Matching countries" hidden></ul>
+            </div>
+            <button class="guess-button" type="submit">Guess <span aria-hidden="true">→</span></button>
+          </form>
+          <p id="input-message" class="input-message" role="status" hidden></p>
+          <div class="hint-row" id="hint-row">
+            <button type="button" id="hint-button" class="hint-button"><span class="hint-icon" aria-hidden="true">✧</span> Get a hint</button>
+            <p id="hint-message" role="status" hidden></p>
+          </div>
+          <div class="result" id="result" hidden>
+            <span class="result-icon" id="result-icon" aria-hidden="true"></span>
+            <div>
+              <h3 id="result-title"></h3>
+              <p id="result-detail"></p>
+            </div>
+            <div class="result-actions">
+              <a id="result-country-link" target="_blank" rel="noopener noreferrer">Country on Wikipedia <span aria-hidden="true">↗</span></a>
+              <a id="result-city-link" target="_blank" rel="noopener noreferrer" hidden>City on Wikipedia <span aria-hidden="true">↗</span></a>
+              <button type="button" id="result-map-button">Show on globe</button>
+              <button type="button" id="replay" class="guess-button">Play again <span aria-hidden="true">→</span></button>
+            </div>
+          </div>
+          <p id="turn-announcement" class="sr-only" role="status"></p>
+        </section>
+
+        <section class="card history-card" aria-labelledby="history-heading">
+          <div class="history-header">
+            <h2 id="history-heading">Guess history</h2>
+            <span id="history-count" aria-label="0 of 10 guesses made">0 / 10</span>
+          </div>
+          <div class="empty-history" id="empty-history">
+            <div class="pin-art" aria-hidden="true"><span></span></div>
+            <p>Your trail starts here</p>
+            <span>Make a guess to see how close you are.</span>
+          </div>
+          <ol id="history-list" class="history-list" aria-label="Guesses, most recent first"></ol>
+        </section>
+      </div>
+    </div>
+
+    <footer class="site-footer">
+      <p>Map and capital data by <a href="https://www.naturalearthdata.com/downloads/50m-cultural-vectors/" target="_blank" rel="noopener noreferrer">Natural Earth</a></p>
+      <p id="distance-method">Distances measured between country centers</p>
+    </footer>
+  </main>
+
+  <dialog class="globe-dialog" id="globe-dialog" aria-label="Expanded globe view"></dialog>
+
+  <dialog id="help-dialog" aria-labelledby="help-heading">
+    <form method="dialog">
+      <button class="dialog-close" aria-label="Close instructions">×</button>
+      <h2 id="help-heading">How to play</h2>
+      <ol class="instructions">
+        <li><strong>Pick a mode and difficulty.</strong> Easy gives you 12 tries and the continent up front, Medium gives you 10 tries and an optional hint, and Hard gives you 7 tries without a hint. Capitals mode also includes a few seats of government.</li>
+        <li><strong>Follow the heat.</strong> Blue means you’re far away. Yellow and orange mean you’re getting closer. Green means you found it.</li>
+        <li><strong>Explore the globe.</strong> Drag to spin and scroll or pinch to zoom. On Easy, tap a place to see its name or capital. Select a past guess to jump back to it.</li>
+      </ol>
+      <button class="guess-button dialog-action">Let’s play <span aria-hidden="true">→</span></button>
+    </form>
+  </dialog>
+
+  <noscript><p class="noscript">Enable JavaScript to spin the globe and play Geography Final Boss.</p></noscript>
+</body>
+</html>

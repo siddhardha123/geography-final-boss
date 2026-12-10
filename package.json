@@ -1,0 +1,13 @@
+{
+  "name": "geography-final-boss",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A browser geography game with an interactive globe.",
+  "license": "MIT",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.58.2"
+  }
+}
