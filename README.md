@@ -18,7 +18,11 @@ A hot-and-cold geography game for guessing countries and capital cities on an in
 | **Medium** | 10 | Reveal the continent once per round |
 | **Hard** | 7 | Use the distance clues from your guesses |
 
-Drag to spin the globe, scroll or pinch to zoom, and use **Expand** for a larger view. With the globe focused, use the arrow keys to rotate, plus and minus to zoom, and Home to reset the view. The header theme switch saves your light or dark mode preference.
+Drag to spin the globe. Scroll, pinch, or double-click to zoom into the area you’re pointing at. Shift-double-click zooms back out. Use **Expand** for a larger view and check the scale bar for distances at the center of the map. With the globe focused, use the arrow keys to rotate, plus and minus to zoom, and Home to reset the view. The header theme switch saves your light or dark mode preference.
+
+**Explore** adds country labels to the globe. Rotate and zoom to see more names, tap a country for its capital, or use the searchable atlas to jump to any of the 197 countries in the game.
+
+**Spot the Country** gives you a country name and three tries to pin its location. Tap inside its border or use a dot for a small country. You can move your pin before you lock it in. With the globe focused, press Enter to pin the center or hold Shift with the arrow keys to aim more precisely.
 
 ## Run locally
 
@@ -55,7 +59,7 @@ npx playwright install chromium
 npm test
 ```
 
-Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to a locally installed Chromium or Chrome executable to test with that browser. The suite covers Easy-only map inspection in both modes and theme switching without resetting a round.
+Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to a locally installed Chromium or Chrome executable to test with that browser. The suite covers zoom and touch gestures, difficulty-based inspection, theme switching, the country atlas, and scoring confirmed pins.
 
 Reports and contributions are welcome. For map or gameplay changes, include the mode, difficulty, and the country or capital you used to verify the behavior.
 
