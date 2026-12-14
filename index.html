@@ -4,16 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f8f7f0">
-  <meta name="description" content="Spin the globe and find a mystery country or capital city.">
+  <meta name="description" content="Explore the globe, guess a mystery place, or pin a country on the map.">
   <title>Geography Final Boss — Countries and capitals</title>
   <script src="theme.js"></script>
-  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="styles.css?v=5">
   <script defer src="assets/d3-array.min.js"></script>
   <script defer src="assets/d3-geo.min.js"></script>
   <script defer src="assets/countries.js"></script>
   <script defer src="assets/locations.js"></script>
-  <script defer src="globe.js?v=3"></script>
-  <script defer src="game.js?v=3"></script>
+  <script defer src="globe.js?v=5"></script>
+  <script defer src="game.js?v=5"></script>
 </head>
 <body>
   <header class="site-header">
@@ -32,8 +32,14 @@
 
   <main class="shell">
     <section class="intro" aria-labelledby="page-title">
-      <h1 id="page-title">Find the <em><b id="mystery-kind">mystery country</b><span>.</span></em></h1>
-      <p>Spin the globe, make a guess, and follow the heat.</p>
+      <h1 id="page-title"><span id="title-prefix">Find the </span><em><b id="mystery-kind">mystery country</b><span>.</span></em></h1>
+      <p id="mode-intro">Spin the globe, make a guess, and follow the heat.</p>
+      <nav class="mode-switch" aria-label="Game mode">
+        <button type="button" data-mode="countries" aria-pressed="true">Countries</button>
+        <button type="button" data-mode="capitals" aria-pressed="false">Capitals</button>
+        <button type="button" data-mode="spot" aria-pressed="false">Spot the Country</button>
+        <button type="button" data-mode="explore" aria-pressed="false">Explore</button>
+      </nav>
     </section>
 
     <div class="game-layout">
@@ -48,42 +54,45 @@
         </div>
         <aside class="map-selection" id="map-selection" aria-label="Selected place" hidden>
           <div class="map-selection-title" id="map-selection-title"></div>
+          <p class="map-selection-description" id="map-selection-description" hidden></p>
           <button type="button" class="map-select-button" id="map-select-button">Use as guess <span aria-hidden="true">→</span></button>
           <button type="button" class="map-dismiss" id="map-dismiss" aria-label="Dismiss selected place">×</button>
         </aside>
         <div class="globe-stage">
           <div class="orbits" aria-hidden="true"><i></i><i></i></div>
           <canvas id="globe" tabindex="0" aria-label="Interactive world globe. Use arrow keys to rotate, plus or minus to zoom, and Home to reset."></canvas>
+          <span class="globe-reticle" id="globe-reticle" aria-hidden="true" hidden></span>
+          <div class="map-scale" id="map-scale" aria-hidden="true"><i></i><span></span></div>
         </div>
         <div class="map-tools" aria-label="Globe controls">
           <button type="button" data-map-action="in" title="Zoom in" aria-label="Zoom in">+</button>
           <button type="button" data-map-action="out" title="Zoom out" aria-label="Zoom out">−</button>
           <button type="button" data-map-action="reset" title="Reset globe view" aria-label="Reset globe view"><span aria-hidden="true" class="reset-icon"></span></button>
         </div>
-        <div class="legend" role="group" aria-label="Distance colors run from blue for far away to orange for very close">
+        <div class="legend" id="distance-legend" role="group" aria-label="Distance colors run from blue for far away to orange for very close">
           <span>Ice cold</span>
           <div class="legend-colors" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
           <span>Red hot</span>
         </div>
+        <div class="pin-controls" id="pin-controls" hidden>
+          <p id="pin-status" role="status"></p>
+          <button type="button" id="lock-pin" class="guess-button" disabled>Lock in pin</button>
+        </div>
       </section>
 
       <div class="game-sidebar">
-        <section class="card guess-card" aria-labelledby="guess-heading">
-          <div class="round-settings">
-            <div class="mode-switch" role="group" aria-label="Game mode">
-              <button type="button" data-mode="countries" aria-pressed="true">Countries</button>
-              <button type="button" data-mode="capitals" aria-pressed="false">Capitals</button>
-            </div>
+        <section class="card guess-card" id="guess-card" aria-labelledby="guess-heading">
+          <div class="round-settings" id="round-settings">
             <div class="difficulty-select">
-              <label for="difficulty" class="sr-only">Difficulty</label>
+              <label for="difficulty">Difficulty</label>
               <select id="difficulty" aria-describedby="round-settings-note">
                 <option value="easy">Easy · 12</option>
                 <option value="medium" selected>Medium · 10</option>
                 <option value="hard">Hard · 7</option>
               </select>
             </div>
+            <p class="settings-note" id="round-settings-note">Changing difficulty starts a new round.</p>
           </div>
-          <p class="settings-note" id="round-settings-note">Changing mode or difficulty starts a new round.</p>
           <div class="card-heading">
             <div>
               <h2 id="guess-heading">Make a guess</h2>
@@ -92,6 +101,7 @@
             <div class="guess-counter" id="guess-counter"><strong id="guess-count">10</strong><span id="guess-count-label">tries left</span></div>
           </div>
           <ol class="attempts" id="attempts" aria-label="Guess progress"></ol>
+          <p id="pin-instructions" class="pin-instructions" hidden>Place a pin inside the country’s border and lock it in. Use the dots to select smaller countries.</p>
           <form id="guess-form" novalidate autocomplete="off">
             <label for="country" class="sr-only" id="location-label">Country name</label>
             <div class="search-group">
@@ -122,7 +132,7 @@
           <p id="turn-announcement" class="sr-only" role="status"></p>
         </section>
 
-        <section class="card history-card" aria-labelledby="history-heading">
+        <section class="card history-card" id="history-card" aria-labelledby="history-heading">
           <div class="history-header">
             <h2 id="history-heading">Guess history</h2>
             <span id="history-count" aria-label="0 of 10 guesses made">0 / 10</span>
@@ -133,6 +143,18 @@
             <span>Make a guess to see how close you are.</span>
           </div>
           <ol id="history-list" class="history-list" aria-label="Guesses, most recent first"></ol>
+        </section>
+
+        <section class="card atlas-card" id="atlas-card" aria-labelledby="atlas-heading" hidden>
+          <div class="history-header">
+            <h2 id="atlas-heading">Country atlas</h2>
+            <span id="atlas-count" role="status"></span>
+          </div>
+          <p>Pick any country to find it on the globe.</p>
+          <label for="atlas-search" class="sr-only">Search the country atlas</label>
+          <input type="search" id="atlas-search" placeholder="Search countries…" autocomplete="off">
+          <ul id="atlas-list" class="atlas-list" aria-label="Countries in the atlas"></ul>
+          <p id="atlas-empty" hidden>No matching countries.</p>
         </section>
       </div>
     </div>
@@ -150,9 +172,11 @@
       <button class="dialog-close" aria-label="Close instructions">×</button>
       <h2 id="help-heading">How to play</h2>
       <ol class="instructions">
-        <li><strong>Pick a mode and difficulty.</strong> Easy gives you 12 tries and the continent up front, Medium gives you 10 tries and an optional hint, and Hard gives you 7 tries without a hint. Capitals mode also includes a few seats of government.</li>
+        <li><strong>Guess a country or capital.</strong> Easy gives you 12 tries and the continent up front, Medium gives you 10 tries and an optional hint, and Hard gives you 7 tries without a hint. Capitals mode also includes a few seats of government.</li>
         <li><strong>Follow the heat.</strong> Blue means you’re far away. Yellow and orange mean you’re getting closer. Green means you found it.</li>
-        <li><strong>Explore the globe.</strong> Drag to spin and scroll or pinch to zoom. On Easy, tap a place to see its name or capital. Select a past guess to jump back to it.</li>
+        <li><strong>Explore the globe.</strong> Drag to spin. Scroll, pinch, or double-click to zoom into an area. Use the reset button to return to the full globe. On Easy, tap a place to see its name or capital.</li>
+        <li><strong>Explore mode.</strong> Country labels appear as you rotate or zoom. Tap a country for its capital, or find it in the atlas.</li>
+        <li><strong>Spot the Country.</strong> You get three attempts to pin a named country. Tap the globe to position your pin, then lock it in.</li>
       </ol>
       <button class="guess-button dialog-action">Let’s play <span aria-hidden="true">→</span></button>
     </form>
